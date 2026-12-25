@@ -420,6 +420,7 @@ ul {
 }
 
 .btn-secondary {
+  font-family: inherit;
   background: rgba(255, 255, 255, 0.8);
   color: #2D7A4B;
   padding: 15px 34px;
@@ -1053,7 +1054,7 @@ ul {
 
 .footer-logo img {
   height: 36px;
-  filter: brightness(10);
+  border-radius: 8px;
 }
 
 .footer-logo span {
@@ -1259,43 +1260,29 @@ ul {
   padding: 18px 24px;
 }
 .video-foot p { color: #3d6b4f; font-size: 0.95rem; }
-.seg {
-  display: flex;
-  flex: none;
-  background: #E8F5E9;
-  border-radius: 10px;
-  padding: 4px;
+/* Free demo section */
+.demo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 32px;
+  align-items: center;
 }
-.seg button {
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  border: 0;
-  background: transparent;
-  color: #2D7A4B;
-  padding: 8px 14px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.seg button.on { background: white; box-shadow: 0 1px 4px rgba(26, 77, 46, 0.15); }
+.demo-grid .video-card { width: 100%; }
+.comm-card .demo-how { margin-top: 28px; }
+.demo-note { margin: 24px 0; color: #3d6b4f; font-size: 0.92rem; }
+.demo-talk { margin-top: 16px; color: #3d6b4f; font-size: 0.92rem; }
+.demo-talk a { color: #2D7A4B; font-weight: 600; }
 
-.guide-frame {
-  max-width: 1100px;
-  margin: 0 auto;
-  border-radius: 20px;
-  overflow: hidden;
-  border: 1px solid rgba(168, 213, 171, 0.4);
-  box-shadow: 0 16px 50px rgba(26, 77, 46, 0.1);
-  background: #f0f2f5;
+/* "Also included" under the feature cards */
+.also-card { margin-top: 32px; }
+.comm-card.also-card ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 40px;
 }
-.guide-frame iframe {
-  display: block;
-  width: 100%;
-  height: 720px;
-  border: 0;
-}
-.guide-open { text-align: center; margin-top: 16px; }
-.guide-open a { color: #2D7A4B; font-weight: 600; }
+
+.flow-toggle { text-align: center; }
+#flow-steps { margin-top: 72px; }
 
 .trust-grid {
   display: grid;
@@ -1419,14 +1406,6 @@ ul {
 /* ============================
    Responsive
    ============================ */
-/* The guides stack their text above the phone when the frame is under 860px wide,
-   which happens on screens up to about 940px: give the frame room for both. */
-@media (max-width: 940px) {
-  .guide-frame iframe {
-    height: 1160px;
-  }
-}
-
 @media (max-width: 1024px) {
   .features-grid .service-card {
     flex-basis: calc((100% - 24px) / 2);
@@ -1535,12 +1514,39 @@ ul {
     gap: 24px;
   }
 
-  .comm-grid {
-    grid-template-columns: 1fr;
+  .comm-grid,
+  .demo-grid,
+  .comm-card.also-card ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* compact cards: icon and title on one line, so the page stays short */
+  .features-grid {
+    gap: 12px;
   }
 
   .features-grid .service-card {
     flex-basis: 100%;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 16px 18px;
+  }
+
+  .features-grid .feature-icon,
+  .features-grid h3 {
+    margin-bottom: 0;
+  }
+
+  .features-grid p {
+    grid-column: 1 / -1;
+    line-height: 1.5;
+  }
+
+  .also-card,
+  .demo-grid .comm-card {
+    padding: 28px 22px;
   }
 
   .trust-grid {

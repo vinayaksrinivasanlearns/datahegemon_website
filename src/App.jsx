@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 
 const APP_URL = 'https://app.datahegemon.co.in'
 const EMAIL = 'info@datahegemon.co.in'
+const DEMO_URL = 'https://wa.me/919385208875?text=HI' // opens WhatsApp with HI ready to send
 
 // Fade-in on scroll hook
 function useFadeIn() {
@@ -9,7 +10,7 @@ function useFadeIn() {
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) entry.target.classList.add('visible')
-    }, { threshold: 0.1 })
+    }, { rootMargin: '0px 0px -80px 0px' })
     if (ref.current) observer.observe(ref.current)
     return () => observer.disconnect()
   }, [])
@@ -34,33 +35,55 @@ const ICONS = {
   check: icon(<><path d="M22 11.08V12a10 10 0 11-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></>),
   send: icon(<><path d="M22 2L11 13" /><path d="M22 2l-7 20-4-9-9-4 20-7z" /></>),
   fix: icon(<><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" /></>),
+  form: icon(<><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h4" /><path d="M9 17l2 2 5-5" /></>),
+  notice: icon(<><path d="M3 11v3h4l9 5V6l-9 5z" /><path d="M20 10a4 4 0 010 5" /></>),
+  manager: icon(<><circle cx="9" cy="8" r="4" /><path d="M2 21c0-4 3-6 7-6s7 2 7 6" /><path d="M16 11l2 2 4-4" /></>),
+  tenant: icon(<><path d="M3 11l9-8 9 8" /><path d="M5 10v11h14V10" /><path d="M10 21v-6h4v6" /></>),
+  ask: icon(<><circle cx="12" cy="12" r="10" /><path d="M9 9a3 3 0 115 2c-1 1-2 1.5-2 3" /><path d="M12 17.5v.01" /></>),
   noc: icon(<><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><path d="M14 2v6h6" /><path d="M9 15l2 2 4-4" /></>),
 }
 
 const FEATURES = [
-  { i: ICONS.bank, t: 'Bank statement matching', d: 'Upload the statement as PDF, Excel or CSV. Payments are matched to flats using UPI notes, UTR numbers and residents’ payment proofs. Rows that need a look are marked in yellow.' },
+  { i: ICONS.bank, t: 'Bank statement matching', d: 'Upload the statement as PDF, Excel or CSV. Payments are matched to flats using UPI notes, UTR numbers and residents’ payment proofs. In the Excel, yellow means found by the app and orange means check it carefully.' },
+  { i: ICONS.form, t: 'Payment form', d: 'After every bank statement, the payments found are filled in: check and tap Save. Cash and cheques are typed in the same form.' },
   { i: ICONS.proof, t: 'Payment proof on WhatsApp', d: 'Residents tap “I’ve paid” and send a screenshot, a PDF receipt or just the UTR. Every admin sees it next to what the bank statement shows.' },
-  { i: ICONS.receipt, t: 'Numbered PDF receipts', d: 'Once you confirm the finalized Excel, receipts are numbered and sent to each payer on WhatsApp. Old receipts can be downloaded any time.' },
+  { i: ICONS.receipt, t: 'Numbered PDF receipts', d: 'Once you save a payment in the Payment form, or import the checked Excel, the receipt is numbered. One tap sends the receipts to the payers on WhatsApp. Old receipts can be downloaded any time.' },
   { i: ICONS.fix, t: 'Fix a receipt', d: 'A payment on the wrong flat, in the wrong month, with the wrong amount, or not a dues payment at all. The receipt is cancelled with the reason, a corrected one is made, and the resident is told.' },
   { i: ICONS.bell, t: 'Reminders & unpaid notices', d: 'A short reminder for flats that still owe, or a payment reminder PDF for dues a month or more overdue. Download all notices to print.' },
   { i: ICONS.join, t: 'QR join with admin approval', d: 'Residents scan the society QR and send JOIN. A new number just sends its name and flat, and the admin approves it as owner or tenant.' },
   { i: ICONS.noc, t: 'NOC on WhatsApp', d: 'Selling or moving out? A resident with no dues requests a No Objection Certificate; the admin issues a numbered NOC PDF, with a slip for security, straight to their WhatsApp.' },
   { i: ICONS.fee, t: 'Late fees, your society’s rules', d: 'Grace months, a fixed fee, a monthly fee, a percentage or slabs, with an optional cap. Changes apply from a chosen month, never backwards.' },
   { i: ICONS.chart, t: 'Dashboard & reports', d: 'Collected, pending and every flat’s status in one picture. Maintenance dues, unpaid list and no-dues receipts as Excel or PDF.' },
-  { i: ICONS.support, t: 'Built-in support', d: 'Residents and admins send SUPPORT with a message or a screenshot and get a ticket number back on WhatsApp.' },
+  { i: ICONS.support, t: 'Built-in support', d: 'Residents and admins send SUPPORT with a message or a screenshot and get a ticket number back on WhatsApp. Admins and managers also have Ask for help.' },
+  { i: ICONS.ask, t: 'Ask for help', d: 'Admins and managers type a question in English, Tamil or Hindi and an AI assistant answers. They can ask for a person instead.' },
+  { i: ICONS.notice, t: 'Notices', d: 'A meeting or a water cut, to the owners or to owners and tenants. Type it or send your own PDF. See it first, then send; a list shows who has it.' },
+  { i: ICONS.manager, t: 'Apartment manager', d: 'The manager records the payments. Nothing is saved until an admin approves: approve all, pick flats, or send it back with a note.' },
+  { i: ICONS.tenant, t: 'Owner and tenant', d: 'When a flat is let out, the tenant gets the receipt and the owner is told that it is paid. Both get the reminder if it isn’t.' },
+]
+
+// Shorter list under the feature cards
+const ALSO = [
+  { t: 'It learns the payers', d: 'Save a payment once, and next month’s payment from the same sender is found for that flat. The admin still checks it.' },
+  { t: 'Send statements as often as you like', d: 'Two statements that overlap count each payment once.' },
+  { t: 'Email too', d: 'Receipts and reminders also go by email when an address is given. Someone without WhatsApp can get them by email only.' },
+  { t: 'Monthly email to the association', d: 'On the 7th, last month’s No dues receipts and Unpaid notices as PDFs.' },
+  { t: 'Resident details form', d: 'One web link for the owners’ group. Owners fill in their own flat, and the admin checks it before it is saved.' },
+  { t: 'STOP / START', d: 'Anyone can stop the messages and start them again.' },
+  { t: 'Additional fund', d: 'Collect for another fund next to the maintenance.' },
+  { t: 'Earlier months', d: 'Record payments of past months too.' },
 ]
 
 const STEPS = [
   { i: ICONS.upload, t: 'Upload the bank statement', d: 'Send the month’s statement to the bot. It reads it and matches payment proofs.' },
-  { i: ICONS.chart, t: 'Check maintenance dues', d: 'See who paid and who hasn’t. Download the Excel, check the yellow rows, correct if needed.' },
-  { i: ICONS.check, t: 'Import & confirm', d: 'Send the finalized Excel back. Check the summary and tap Confirm. Receipts are made.' },
-  { i: ICONS.send, t: 'Send receipts & reminders', d: 'Payers get their receipt PDF. Flats that owe get a reminder or a notice.' },
+  { i: ICONS.check, t: 'Check and save', d: 'The Payment form is filled in from the bank statement. Check it and tap Save. Prefer Excel? Correct the Excel and send it back.' },
+  { i: ICONS.send, t: 'Send the receipts', d: 'Payers get their receipt PDF on WhatsApp.' },
+  { i: ICONS.bell, t: 'Remind the unpaid', d: 'Flats that owe get a reminder or a notice.' },
 ]
 
 // End-to-end flow, from setup to receipts. who: 'admin' | 'resident' | 'system'
 const FLOW = [
   { phase: 'Once: setting up', items: [
-    { who: 'admin', t: 'Society is set up', d: 'We create the society. The committee fills the setup Excel: flats, maintenance amount, opening balance and residents’ mobile numbers.' },
+    { who: 'admin', t: 'Society is set up', d: 'The association starts by itself on WhatsApp with a free demo. The committee fills the setup Excel: flats, maintenance amount, opening balance and residents’ mobile numbers.' },
     { who: 'system', t: 'QR codes are made', d: 'A Resident QR for the notice board and an Admin QR for the committee. Scanning opens WhatsApp with JOIN <code> ready to send.' },
     { who: 'admin', t: 'Residents change in the same Excel', d: 'Later, tap Update setup Excel to get today’s setup, add or remove residents, owners or tenants, and send it back. Every change is listed before Confirm.' },
   { who: 'resident', t: 'Residents join', d: 'Numbers already on the list are linked to their flat at once. A new number sends just its name and flat number.' },
@@ -70,8 +93,8 @@ const FLOW = [
     { who: 'resident', t: 'Resident checks the balance', d: 'Sends hi and sees each flat, the month and the balance due, with I’ve paid, Receipts and More (NOC, Support) buttons.' },
     { who: 'resident', t: 'Resident pays and sends proof', d: 'Pays the society directly by UPI or bank transfer, then sends a screenshot, PDF or the UTR, with an optional note.' },
     { who: 'admin', t: 'Treasurer uploads the bank statement', d: 'PDF, Excel or CSV from net banking. Several files are fine; a payment in two files is counted once.' },
-    { who: 'system', t: 'Payments are matched', d: 'Credits are matched to flats using UPI notes, UTR numbers in the proofs and payers seen before. The result is Maintenance_dues.xlsx, with rows to check in yellow.' },
-    { who: 'admin', t: 'Committee checks and confirms', d: 'Corrects the yellow rows, adds cash payments and sends the finalized Excel back. Nothing is saved until Confirm.' },
+    { who: 'system', t: 'Payments are matched', d: 'Credits are matched to flats using UPI notes, UTR numbers in the proofs and payers seen before. The payments found are filled in, in the Payment form. They are also in an Excel, Maintenance_dues.xlsx.' },
+    { who: 'admin', t: 'Committee checks and saves', d: 'Opens the Payment form, checks each payment, adds cash and cheques, and taps Save. The other way: correct the Excel and send it back. Nothing is saved until an admin saves it.' },
     { who: 'system', t: 'Receipts are numbered', d: 'Each payment gets its own receipt number that is never reused, with late fee, arrears and this month shown separately.' },
   ] },
   { phase: 'Every month: closing', items: [
@@ -96,24 +119,38 @@ const WHO = {
   system: { label: 'System', emoji: '⚙️' },
 }
 
+// Each video has a poster picture with the same name (.jpg) in public/videos/
 const VIDEOS = {
-  resident: {
-    label: 'For residents',
-    short: { src: '/videos/resident-guide-short.mp4', label: 'Quick tour' },
-    full: { src: '/videos/resident-guide-full.mp4', label: 'Full guide' },
-    blurb: 'Join with the society QR, check your balance, send payment proof, get receipts, request an NOC and ask for help.',
+  overview: {
+    label: 'Overview',
+    src: '/videos/overview.mp4',
+    poster: '/videos/overview.jpg',
+    blurb: 'Start here: the bank statement, the Payment form, receipts, reminders and the apartment manager, in about two minutes.',
+  },
+  demo: {
+    label: 'Start a free demo',
+    src: '/videos/start-free-demo.mp4',
+    poster: '/videos/start-free-demo.jpg',
+    blurb: 'Try it with your own apartment: say hi on WhatsApp, add a few flats, send one bank statement and send the receipts.',
   },
   admin: {
-    label: 'For committee admins',
-    short: { src: '/videos/admin-guide-short.mp4', label: 'Quick tour' },
-    full: { src: '/videos/admin-guide-full.mp4', label: 'Full guide' },
-    blurb: 'The monthly cycle: upload the bank statement, check dues, import the finalized Excel, send receipts and remind unpaid flats. Plus fixing a receipt and issuing NOCs.',
+    label: 'For admins',
+    src: '/videos/admin-guide.mp4',
+    poster: '/videos/admin-guide.jpg',
+    blurb: 'The monthly cycle: upload the bank statement, check and save the payments, send receipts and remind unpaid flats. Plus fixing a receipt, notices and NOCs.',
   },
-}
-
-const GUIDES = {
-  resident: { label: 'Resident steps', src: '/guides/resident-steps.html' },
-  admin: { label: 'Admin steps', src: '/guides/admin-steps.html' },
+  manager: {
+    label: 'For apartment managers',
+    src: '/videos/manager-guide.mp4',
+    poster: '/videos/manager-guide.jpg',
+    blurb: 'Record the payments and send them to the admin to approve.',
+  },
+  resident: {
+    label: 'For residents',
+    src: '/videos/resident-guide.mp4',
+    poster: '/videos/resident-guide.jpg',
+    blurb: 'Join with the society QR, check your balance, send payment proof, get receipts, request an NOC and ask for help.',
+  },
 }
 
 // Small WhatsApp-style phone used in the hero
@@ -149,18 +186,17 @@ const HeroPhone = () => (
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [videoWho, setVideoWho] = useState('resident')
-  const [videoLen, setVideoLen] = useState('short')
-  const [guide, setGuide] = useState('resident')
+  const [videoWho, setVideoWho] = useState('overview')
+  const [flowOpen, setFlowOpen] = useState(false)
   const [form, setForm] = useState({ 'bot-field': '', name: '', email: '', phone: '', society: '', message: '' })
   const [sendState, setSendState] = useState('idle') // idle | sending | sent | error
 
+  const demoRef = useFadeIn()
   const residentsRef = useFadeIn()
   const featuresRef = useFadeIn()
   const stepsRef = useFadeIn()
   const flowRef = useFadeIn()
   const videosRef = useFadeIn()
-  const guideRef = useFadeIn()
   const trustRef = useFadeIn()
   const contactRef = useFadeIn()
 
@@ -175,7 +211,7 @@ function App() {
     setMenuOpen(false)
   }
 
-  const video = VIDEOS[videoWho][videoLen]
+  const video = VIDEOS[videoWho]
 
   // Netlify Forms: the hidden <form name="contact"> in index.html registers the fields at deploy
   // time; submissions are emailed to info@datahegemon.co.in (Netlify → Forms → notifications).
@@ -210,9 +246,8 @@ function App() {
             <a onClick={() => scrollTo('how-it-works')}>How It Works</a>
             <a onClick={() => scrollTo('flow')}>Full Flow</a>
             <a onClick={() => scrollTo('videos')}>Videos</a>
-            <a onClick={() => scrollTo('guide')}>Try the Guide</a>
             <a onClick={() => scrollTo('contact')}>Contact</a>
-            <a href={`${APP_URL}/portal/login`} className="btn-nav">Admin Login</a>
+            <a onClick={() => scrollTo('free-demo')} className="btn-nav">Start free demo</a>
           </div>
           <button className="nav-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
             <span></span><span></span><span></span>
@@ -242,11 +277,11 @@ function App() {
               No app for residents to install.
             </p>
             <div className="hero-buttons">
-              <button className="btn-primary" onClick={() => scrollTo('contact')}>
-                Get it for your society
+              <a className="btn-primary" href={DEMO_URL} target="_blank" rel="noopener noreferrer">
+                Start free demo on WhatsApp
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10h12m0 0l-4-4m4 4l-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </button>
-              <button className="btn-secondary" onClick={() => scrollTo('videos')}>
+              </a>
+              <button className="btn-secondary" onClick={() => { setVideoWho('overview'); scrollTo('videos') }}>
                 ▶ Watch the video
               </button>
             </div>
@@ -266,6 +301,44 @@ function App() {
             <div className="stat"><span className="stat-number">3 taps</span><span className="stat-label">Statement → check → receipts</span></div>
             <div className="stat-divider"></div>
             <div className="stat"><span className="stat-number">PDF</span><span className="stat-label">Numbered receipts for every payment</span></div>
+          </div>
+        </div>
+      </section>
+
+      {/* Free demo */}
+      <section className="section section-alt fade-section" id="free-demo" ref={demoRef}>
+        <div className="container">
+          <div className="section-header">
+            <h2>Try it free for 15 days</h2>
+            <p>With your own apartment, on WhatsApp. Nothing to pay for the demo.</p>
+            <div className="section-divider"></div>
+          </div>
+          <div className="demo-grid">
+            <div className="comm-card">
+              <h3>What you need</h3>
+              <ul>
+                <li>Up to 10 flats</li>
+                <li>One bank statement, of any month</li>
+              </ul>
+              <h3 className="demo-how">How to start</h3>
+              <ul>
+                <li><span>Say <b>hi</b> on WhatsApp to 93852 08875</span></li>
+                <li><span>Tap <b>Bring our apartment</b></span></li>
+                <li>Answer five questions. It starts at once</li>
+              </ul>
+              <p className="demo-note">
+                Demo receipts are marked DEMO. The members you add get real WhatsApp messages, so
+                tell them first.
+              </p>
+              <a className="btn-primary" href={DEMO_URL} target="_blank" rel="noopener noreferrer">
+                Start free demo
+              </a>
+              <p className="demo-talk">Want to talk first? <a onClick={() => scrollTo('contact')}>Contact us</a></p>
+            </div>
+            <div className="video-card">
+              <video src={VIDEOS.demo.src} poster={VIDEOS.demo.poster} controls preload="metadata" playsInline className="video" />
+              <div className="video-foot"><p>How to start your free demo, step by step.</p></div>
+            </div>
           </div>
         </div>
       </section>
@@ -297,7 +370,7 @@ function App() {
               <ul>
                 <li>Send ADMIN for the dashboard: collected, pending, every flat</li>
                 <li>Upload the bank statement; payments are matched for you</li>
-                <li>Import the checked Excel and send all receipts in one tap</li>
+                <li>Check the filled-in payments, save, and send all receipts in one tap</li>
                 <li>Remind unpaid flats, or send overdue notices as PDF</li>
                 <li>Fix a receipt recorded on the wrong flat, month or amount</li>
                 <li>Issue NOCs to residents who sell or move out</li>
@@ -324,6 +397,14 @@ function App() {
                 <p>{f.d}</p>
               </div>
             ))}
+          </div>
+          <div className="comm-card also-card">
+            <h3>Also included</h3>
+            <ul>
+              {ALSO.map((a) => (
+                <li key={a.t}><span><b>{a.t}:</b> {a.d}</span></li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -357,33 +438,41 @@ function App() {
             <p>The full flow, from setting up a society to receipts, and who does each step</p>
             <div className="section-divider"></div>
           </div>
-          <div className="flow-legend">
-            {Object.entries(WHO).map(([k, w]) => (
-              <span key={k} className={`flow-who ${k}`}>{w.emoji} {w.label}</span>
-            ))}
+          <div className="flow-toggle">
+            <button className="btn-secondary" aria-expanded={flowOpen} aria-controls="flow-steps"
+              onClick={() => setFlowOpen(!flowOpen)}>
+              {flowOpen ? 'Hide the steps' : 'Show all the steps'}
+            </button>
           </div>
-          <div className="flow">
-            {FLOW.map((p) => (
-              <div className="flow-phase" key={p.phase}>
-                <h3 className="flow-phase-title">{p.phase}</h3>
-                <ol className="flow-list">
-                  {p.items.map((it) => (
-                    <li className={`flow-item ${it.who}`} key={it.t}>
-                      <div className="flow-num">{it.n}</div>
-                      <div className="flow-body">
-                        <span className={`flow-who ${it.who}`}>{WHO[it.who].emoji} {WHO[it.who].label}</span>
-                        <h4>{it.t}</h4>
-                        <p>{it.d}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ))}
+          <div id="flow-steps" hidden={!flowOpen}>
+            <div className="flow-legend">
+              {Object.entries(WHO).map(([k, w]) => (
+                <span key={k} className={`flow-who ${k}`}>{w.emoji} {w.label}</span>
+              ))}
+            </div>
+            <div className="flow">
+              {FLOW.map((p) => (
+                <div className="flow-phase" key={p.phase}>
+                  <h3 className="flow-phase-title">{p.phase}</h3>
+                  <ol className="flow-list">
+                    {p.items.map((it) => (
+                      <li className={`flow-item ${it.who}`} key={it.t}>
+                        <div className="flow-num">{it.n}</div>
+                        <div className="flow-body">
+                          <span className={`flow-who ${it.who}`}>{WHO[it.who].emoji} {WHO[it.who].label}</span>
+                          <h4>{it.t}</h4>
+                          <p>{it.d}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
+            </div>
           </div>
           <p className="flow-note">
             The society keeps collecting money its own way. The system never takes payments, and a
-            screenshot alone never marks a flat as paid: only the committee&apos;s confirmed Excel does.
+            screenshot alone never marks a flat as paid: only a payment saved by an admin does.
           </p>
         </div>
       </section>
@@ -393,7 +482,7 @@ function App() {
         <div className="container">
           <div className="section-header">
             <h2>See it in action</h2>
-            <p>Short video guides for residents and committee admins</p>
+            <p>Short video guides for associations, admins, managers and residents</p>
             <div className="section-divider"></div>
           </div>
           <div className="tabs" role="tablist">
@@ -403,41 +492,11 @@ function App() {
             ))}
           </div>
           <div className="video-card">
-            <video key={video.src} src={video.src} controls preload="metadata" playsInline className="video" />
+            <video key={video.src} src={video.src} poster={video.poster} controls preload="metadata" playsInline className="video" />
             <div className="video-foot">
-              <p>{VIDEOS[videoWho].blurb}</p>
-              <div className="seg">
-                {['short', 'full'].map((len) => (
-                  <button key={len} className={videoLen === len ? 'on' : ''} onClick={() => setVideoLen(len)}>
-                    {VIDEOS[videoWho][len].label}
-                  </button>
-                ))}
-              </div>
+              <p>{video.blurb}</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Interactive guide */}
-      <section className="section section-alt fade-section" id="guide" ref={guideRef}>
-        <div className="container">
-          <div className="section-header">
-            <h2>Try the step-by-step guide</h2>
-            <p>Click through the real WhatsApp screens. Use the arrows at the bottom right.</p>
-            <div className="section-divider"></div>
-          </div>
-          <div className="tabs" role="tablist">
-            {Object.entries(GUIDES).map(([k, g]) => (
-              <button key={k} role="tab" aria-selected={guide === k}
-                className={`tab ${guide === k ? 'on' : ''}`} onClick={() => setGuide(k)}>{g.label}</button>
-            ))}
-          </div>
-          <div className="guide-frame">
-            <iframe key={guide} src={GUIDES[guide].src} title={GUIDES[guide].label} loading="lazy" />
-          </div>
-          <p className="guide-open">
-            <a href={GUIDES[guide].src} target="_blank" rel="noopener noreferrer">Open full screen ↗</a>
-          </p>
         </div>
       </section>
 
@@ -574,13 +633,11 @@ function App() {
                 <li><a onClick={() => scrollTo('how-it-works')}>How It Works</a></li>
                 <li><a onClick={() => scrollTo('flow')}>Full Flow</a></li>
                 <li><a onClick={() => scrollTo('videos')}>Videos</a></li>
-                <li><a onClick={() => scrollTo('guide')}>Step-by-step Guide</a></li>
               </ul>
             </div>
             <div>
               <h4>Company</h4>
               <ul>
-                <li><a href={`${APP_URL}/portal/login`}>Admin Login</a></li>
                 <li><a href={`${APP_URL}/privacy`}>Privacy Policy</a></li>
                 <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
               </ul>

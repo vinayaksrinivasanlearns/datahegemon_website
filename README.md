@@ -6,13 +6,15 @@ reminders for housing societies, on WhatsApp.
 🌐 **Live:** https://datahegemon.co.in · Contact: info@datahegemon.co.in
 
 The app itself (WhatsApp bot and admin portal at `app.datahegemon.co.in`) lives in a separate
-project. This repository is only the public website; it links to the app's login and privacy pages.
+project. This repository is only the public website; it links to the app's privacy page.
+Associations start on WhatsApp (the free demo button), so there is no login link.
 
 ## What's on the page
 
 - Features, the monthly cycle and the full flow (resident · committee · system)
-- Narrated 1080p video guides for residents and admins (`public/videos/`)
-- Interactive step-by-step WhatsApp guides (`public/guides/*.html`, self-contained)
+- Free demo section, with a button that opens WhatsApp with "HI" ready to send
+- Five narrated 1080p videos: overview, free demo, admins, apartment managers and residents
+  (`public/videos/`)
 - Contact form on **Netlify Forms** (form `contact`): submissions appear under Forms → contact in
   Netlify and are emailed to info@datahegemon.co.in. The hidden `<form name="contact">` in
   `index.html` must list the same fields as the form in `src/App.jsx`, or Netlify drops them.
@@ -44,15 +46,25 @@ Netlify keeps every deploy; roll back from the project's **Deploys** tab.
 
 ## Videos
 
-`.narration/` builds the narrated videos from the guides in `public/guides/`, so after changing a
-guide, rebuild the videos too (needs Python with `playwright` and `edge-tts`, and ffmpeg):
+The videos are made in the app's own project (`slides/video/`), not here. Copy the
+`*-guide-voice.mp4` files to `public/videos/` with these names:
 
-1. `npm run dev`, then `python render.py`: stills of every slide, message by message (1920×1080)
-2. `python build.py ../public/videos`: voice (en-US-ChristopherNeural via edge-tts), stills timed
-   to the narration, cross-fades, 1080p H.264
+| From `slides/video/` | As |
+|---|---|
+| `overview-guide-voice.mp4` | `overview.mp4` |
+| `demo-guide-voice.mp4` | `start-free-demo.mp4` |
+| `admin-guide-voice.mp4` | `admin-guide.mp4` |
+| `manager-guide-voice.mp4` | `manager-guide.mp4` |
+| `resident-guide-voice.mp4` | `resident-guide.mp4` |
 
-`script.py` has one narration line per guide slide (`full` and `short`); keep it in the same
-order as the guide's slides.
+Each one has a poster picture with the same name. After changing a video, make it again:
+
+```bash
+ffmpeg -y -ss 2 -i overview.mp4 -frames:v 1 -vf scale=1280:-2 -q:v 4 overview.jpg
+```
+
+`.narration/` made the videos of November 2026, from guides that are no longer on the site. It is
+not used any more.
 
 ## Archive
 
