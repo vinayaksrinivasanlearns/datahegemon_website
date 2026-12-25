@@ -166,15 +166,15 @@ const HeroPhone = () => (
         <div className="hp-row me"><div className="hp-bubble">hi<span className="hp-meta">09:15 <i>✓✓</i></span></div></div>
         <div className="hp-row bot">
           <div className="hp-bubble">
-            👋 Hi <b>Ravi</b>!<br /><br />🏢 <b>Green Valley Apartments</b><br />🏠 Flat A-102 · Oct-2026<br />💰 Balance due: <b>₹3,100</b>
+            👋 Hi <b>Ravi</b>!<br /><br />🏢 <b>Green Valley Apartments</b><br />🏠 Flat A-102 · Dec-2026<br />💰 Balance due: <b>₹3,100</b>
             <span className="hp-meta">09:15</span>
           </div>
           <div className="hp-btns"><div>💸 I&apos;ve paid</div><div>🧾 Receipts</div><div>📋 More</div></div>
         </div>
         <div className="hp-row bot">
           <div className="hp-bubble">
-            <div className="hp-doc"><div className="hp-pdf">PDF</div><div><b>GV-2026-10-0001.pdf</b><span>1 page · PDF</span></div></div>
-            🧾 Receipt GV/2026/10/0001<br />Thank you for your payment!
+            <div className="hp-doc"><div className="hp-pdf">PDF</div><div><b>GV-2026-12-0001.pdf</b><span>1 page · PDF</span></div></div>
+            🧾 Receipt GV/2026/12/0001<br />Thank you for your payment!
             <span className="hp-meta">18:41</span>
           </div>
         </div>
@@ -357,7 +357,7 @@ function App() {
               <h3>For residents</h3>
               <ul>
                 <li>Scan the society QR and send JOIN to link your flat</li>
-                <li>Send <b>hi</b> any time to see your balance for the month</li>
+                <li><span>Send <b>hi</b> any time to see your balance for the month</span></li>
                 <li>Tap I&apos;ve paid and send a screenshot, PDF or the UTR number</li>
                 <li>Get your receipt PDF on WhatsApp, and download old ones</li>
                 <li>Selling or moving out? Tap More → Request NOC; the NOC PDF comes on WhatsApp</li>
